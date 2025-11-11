@@ -1,0 +1,258 @@
+[
+  {
+    "name": "agent_id_get",
+    "description": "Retrieves a full agent object by its ID.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The ID of the agent to retrieve"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "examples": [
+      "Get a specific agentGET /api/agent/AI-001Response: {  id: \"AI-001\",  type: \"AI\",  status: \"ACTIVE\",  callsHandled: 42,  createdAt: 1234567890,  updatedAt: 1234567890}"
+    ]
+  },
+  {
+    "name": "agent_create_post",
+    "description": "Creates a new agent and automatically assigns it to a waiting call if available.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of agent to create. Must be either 'AI' or 'HUMAN'",
+          "enum": [
+            "AI",
+            "HUMAN"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "examples": [
+      "Create an AI agentPOST /api/agent/createBody: { \"type\": \"AI\" }Response: \"AI-001\"",
+      "Create a human agentPOST /api/agent/createBody: { \"type\": \"HUMAN\" }Response: \"HUMAN-001\""
+    ]
+  },
+  {
+    "name": "agents_active_get",
+    "description": "Retrieves all active agent IDs (agents currently handling calls or with ACTIVE status).",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get all active agent IDsGET /api/agents/activeResponse: [\"AI-001\", \"AI-002\"]"
+    ]
+  },
+  {
+    "name": "agents_idle_get",
+    "description": "Retrieves all idle agent IDs (agents not currently assigned to any call).",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get all idle agent IDsGET /api/agents/idleResponse: [\"AI-003\", \"HUMAN-001\"]"
+    ]
+  },
+  {
+    "name": "agents_get",
+    "description": "Retrieves all agent IDs in the system.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get all agent IDsGET /api/agentsResponse: [\"AI-001\", \"AI-002\", \"HUMAN-001\"]"
+    ]
+  },
+  {
+    "name": "calls_id_get",
+    "description": "Retrieves a full call object by its ID.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The ID of the call to retrieve"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "examples": [
+      "Get a specific callGET /api/calls/CALL-123Response: {  id: \"CALL-123\",  customerPhone: \"+1234567890\",  status: \"active\",  agentId: \"AI-001\",  issue: \"billing\",  createdAt: 1234567890,  ...}"
+    ]
+  },
+  {
+    "name": "calls_active_get",
+    "description": "Retrieves all currently active call IDs.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get all active call IDsGET /api/calls/activeResponse: [\"CALL-123\", \"CALL-456\", \"CALL-789\"]"
+    ]
+  },
+  {
+    "name": "calls_assign_post",
+    "description": "Assigns a waiting call to a specific agent and optionally assigns a conversation seed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "description": "The ID of the agent to assign the call to (required)"
+        },
+        "assignConversation": {
+          "type": "boolean",
+          "description": "Whether to assign a conversation seed to the call (optional, defaults to true)"
+        }
+      },
+      "required": [
+        "agentId"
+      ]
+    },
+    "examples": [
+      "Assign a call with conversation seed (default)POST /api/calls/assignBody: { \"agentId\": \"AGENT-123\" }Response: \"CALL-456\"",
+      "Assign a call without conversation seedPOST /api/calls/assignBody: { \"agentId\": \"AGENT-123\", \"assignConversation\": false }Response: \"CALL-456\""
+    ]
+  },
+  {
+    "name": "calls_checkexpired_post",
+    "description": "Checks for expired calls in the queue and handles them appropriately.This endpoint processes calls that have exceeded their maximum wait time.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Check and handle expired callsPOST /api/calls/check-expiredResponse: { \"success\": true }"
+    ]
+  },
+  {
+    "name": "calls_create_get",
+    "description": "Creates a new call with a randomly generated conversation.Useful for populating the waiting calls list with test data.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Create a random callGET /api/calls/createResponse: \"CALL-abc123\""
+    ]
+  },
+  {
+    "name": "calls_details_get",
+    "description": "Retrieves detailed information about a specific call, including its transcript and summary.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "description": "The ID of the call to retrieve details for (required query parameter)"
+        }
+      },
+      "required": [
+        "callId"
+      ]
+    },
+    "examples": [
+      "Get call detailsGET /api/calls/details?callId=CALL-123Response: {  summary: \"Customer called about billing issue...\",  transcript: \"Agent: Hello, how can I help you?...\",  customerPhone: \"+1234567890\",  issue: \"billing\"}"
+    ]
+  },
+  {
+    "name": "calls_signal_post",
+    "description": "Signals that a call should be ended and automatically reassigns the agent to a new waiting call.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "description": "The ID of the call to end (required)"
+        }
+      },
+      "required": [
+        "callId"
+      ]
+    },
+    "examples": [
+      "Signal a call to endPOST /api/calls/signalBody: { \"callId\": \"CALL-123\" }Response: { \"message\": \"Call signaled and agent reassigned\" }"
+    ]
+  },
+  {
+    "name": "calls_waiting_get",
+    "description": "Retrieves all waiting call IDs in the queue.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get all waiting call IDsGET /api/calls/waitingResponse: [\"CALL-123\", \"CALL-456\", \"CALL-789\"]"
+    ]
+  },
+  {
+    "name": "metrics_charts_get",
+    "description": "Retrieves historical call volume chart data for the last 48 time periods (15-minute intervals).",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get chart dataGET /api/metrics/chartsResponse: {  data: [    {      time: \"09:00\",      calls: 10,      active: 6,      waiting: 4,      isCurrent: false    },    ...  ],  current: {    total: 15,    active: 8,    waiting: 7  }}"
+    ]
+  },
+  {
+    "name": "metrics_forecast_get",
+    "description": "Retrieves forecast data and anomaly detection information based on current call volume.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get forecast dataGET /api/metrics/forecastResponse: {  anomaly_detection: {    detected: true,    severity: \"HIGH\",    incident_type: \"High call volume warning\",    peak_time_minutes: 25  },  recent_incidents: [    {      time: \"2024-01-15T10:30:00.000Z\",      description: \"⚠️ HIGH: Elevated call volume detected\"    }  ]}"
+    ]
+  },
+  {
+    "name": "metrics_incidents_get",
+    "description": "Retrieves the list of system incidents.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get incidentsGET /api/metrics/incidentsResponse: [  {    id: \"1\",    title: \"Database failover incident\"  },  {    id: \"2\",    title: \"API service unavailable\"  }]"
+    ]
+  },
+  {
+    "name": "metrics_get",
+    "description": "Retrieves summary metrics and status numbers for the call center system.Answers the question \"What's the status?\" with key counts and averages.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "examples": [
+      "Get summary metricsGET /api/metricsResponse: {  waitingCallsCount: 5,  activeCallsCount: 8,  totalAgents: 10,  activeAgentsCount: 8,  idleAgentsCount: 2,  averageWaitTime: 120}"
+    ]
+  }
+]
